@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deon — AI Engineer & Builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #0d1017;
+      --border: #1a2030;
+      --accent: #4fc3f7;
+      --accent2: #7c6af7;
+      --text: #e8edf5;
+      --muted: #5a6478;
+      --glow: rgba(79, 195, 247, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(79,195,247,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* NAV */
+    nav {
+      padding: 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      padding: 120px 0 100px;
+      position: relative;
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(42px, 7vw, 80px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -2px;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 .line-muted {
+      color: var(--muted);
+      display: block;
+    }
+
+    .hero h1 .line-accent {
+      color: var(--accent);
+      display: block;
+    }
+
+    .hero-desc {
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 48px;
+    }
+
+    .hero-desc strong {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: 1px solid var(--accent);
+      font-weight: 400;
+    }
+
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* STATUS INDICATOR */
+    .status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4caf50;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* SECTION */
+    section {
+      padding: 80px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* PROJECTS */
+    .project-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .project-card:hover {
+      border-color: rgba(79,195,247,0.3);
+      transform: translateY(-2px);
+    }
+
+    .project-card:hover::before { opacity: 1; }
+
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .project-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .project-status {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid;
+    }
+
+    .status-active {
+      color: #4caf50;
+      border-color: rgba(76,175,80,0.3);
+      background: rgba(76,175,80,0.05);
+    }
+
+    .status-building {
+      color: var(--accent);
+      border-color: rgba(79,195,247,0.3);
+      background: rgba(79,195,247,0.05);
+    }
+
+    .project-desc {
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.8;
+    }
+
+    .project-desc strong {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-item {
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--muted);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .skill-item:hover {
+      border-color: rgba(79,195,247,0.3);
+      color: var(--text);
+    }
+
+    .skill-item span {
+      display: block;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* PHILOSOPHY */
+    .philosophy-block {
+      border-left: 2px solid var(--accent2);
+      padding: 24px 32px;
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+    }
+
+    .philosophy-block p {
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    .philosophy-block p strong {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-left {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    /* FADE IN */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.6s forwards;
+    }
+
+    .fade-in:nth-child(1) { animation-delay: 0.1s; }
+    .fade-in:nth-child(2) { animation-delay: 0.2s; }
+    .fade-in:nth-child(3) { animation-delay: 0.3s; }
+    .fade-in:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero { padding: 80px 0 60px; }
+      .project-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <nav>
+      <div class="nav-logo">Deon P.</div>
+      <ul class="nav-links">
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#philosophy">Philosophy</a></li>
+        <li><a href="https://github.com/Anchihiro-7" target="_blank">GitHub</a></li>
+      </ul>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="fade-in">
+        <div class="status-bar">
+          <span class="status-dot"></span>
+          AI Engineering Student — HAL Osaka, Japan
+        </div>
+      </div>
+
+      <div class="fade-in">
+        <div class="hero-tag">Building toward AGI</div>
+        <h1>
+          <span class="line-muted">Designer of</span>
+          <span class="line-accent">Intelligent</span>
+          <span>Systems.</span>
+        </h1>
+      </div>
+
+      <div class="fade-in">
+        <p class="hero-desc">
+          I build AI systems with <strong>deep architectural intentionality</strong> — not surface-level integrations.
+          Currently developing Lilith, a long-term personal AI ecosystem, alongside privacy-first productivity tools
+          and independent research in <strong>quantum computing and plasma physics</strong>.
+        </p>
+      </div>
+
+      <div class="fade-in">
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="https://github.com/Anchihiro-7" target="_blank" class="btn btn-ghost">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="section-label">Selected Work</div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-name">Lilith</div>
+          <span class="project-status status-building">In Development</span>
+        </div>
+        <p class="project-desc">
+          A <strong>personal AI companion and cognitive partner</strong> designed for long-term growth alongside its developer.
+          Lilith features a modular architecture including hierarchical memory, emotional and intention systems,
+          security monitoring, and a planned physical embodiment layer. Built with a philosophy of
+          <strong>gradual cognitive development</strong> rather than surface-level capability — the long-term goal is AGI research.
+        </p>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">PyTorch</span>
+          <span class="tag">HuggingFace</span>
+          <span class="tag">ChromaDB</span>
+          <span class="tag">Mistral 7B</span>
+          <span class="tag">Docker</span>
+          <span class="tag">LangChain</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-name">AIDA</div>
+          <span class="project-status status-active">Presented</span>
+        </div>
+        <p class="project-desc">
+          A <strong>privacy-first focus monitoring tool</strong> for desktop. AIDA checks in during user-defined work windows
+          by monitoring active application names — never content, never keystrokes. Features a floating orb UI,
+          drift scoring for gradual state detection, bilingual support (EN/JA), SQLite logging for future analytics,
+          and a subprocess-isolated architecture ensuring UI crashes never affect the core system.
+          Designed around the principle that <strong>people keep intentions better when reminded, not controlled</strong>.
+        </p>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">PyQt6</span>
+          <span class="tag">SQLite</span>
+          <span class="tag">pystray</span>
+          <span class="tag">i18n</span>
+          <span class="tag">Windows API</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <div class="section-label">Capabilities</div>
+      <div class="skills-grid">
+        <div class="skill-item">
+          <span>Python</span>
+          Primary language — AI systems, automation, desktop applications
+        </div>
+        <div class="skill-item">
+          <span>PyTorch</span>
+          Model training, fine-tuning, custom architectures
+        </div>
+        <div class="skill-item">
+          <span>HuggingFace</span>
+          Model deployment, transformers, local LLM integration
+        </div>
+        <div class="skill-item">
+          <span>Docker</span>
+          Containerization, isolated environments, deployment
+        </div>
+        <div class="skill-item">
+          <span>System Architecture</span>
+          Modular design, separation of concerns, long-term scalability
+        </div>
+        <div class="skill-item">
+          <span>Code Review</span>
+          Debugging, documentation, root cause analysis
+        </div>
+        <div class="skill-item">
+          <span>PyQt6 / Tkinter</span>
+          Desktop UI development, custom widgets, overlays
+        </div>
+        <div class="skill-item">
+          <span>Git / GitHub</span>
+          Version control, branching strategies, collaborative workflows
+        </div>
+      </div>
+    </section>
+
+    <!-- PHILOSOPHY -->
+    <section id="philosophy">
+      <div class="section-label">How I Build</div>
+
+      <div class="philosophy-block">
+        <p>
+          I believe intelligence — artificial or otherwise — should be built with <strong>deep architectural intentionality</strong>.
+          Not assembled from surface-level integrations, but grown from a clear understanding of what each system does,
+          why it exists, and how it connects to everything around it.
+        </p>
+      </div>
+
+      <div class="philosophy-block">
+        <p>
+          My approach is <strong>modular and incremental</strong>. Complex systems should be broken into components with
+          clear boundaries — easier to debug, easier to upgrade, and safer to expand over time.
+          I design for where a system is going, not just where it is today.
+        </p>
+      </div>
+
+      <div class="philosophy-block">
+        <p>
+          I'm drawn to the intersections — <strong>AI and quantum computing</strong>, embodied intelligence and physics,
+          the question of what genuine understanding in a machine would actually look like.
+          The most interesting problems live at the edges of disciplines, not inside them.
+        </p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-left">
+        Built by Deon P. — Osaka, Japan
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Anchihiro-7" target="_blank">GitHub</a>
+        <a href="mailto:">Contact</a>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>
